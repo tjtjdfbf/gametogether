@@ -44,6 +44,7 @@ public class PlayerGameController {
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     
+    // 투게더 ON/OFF
     @PatchMapping ("/player/my/games/together")
     public ResponseEntity<UpdateTogetherResponse> updateTogether(
         @AuthenticationPrincipal Jwt jwt,

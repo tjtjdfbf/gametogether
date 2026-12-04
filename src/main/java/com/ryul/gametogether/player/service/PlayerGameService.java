@@ -61,16 +61,22 @@ public class PlayerGameService {
         );
     }
 
+    // 투게더 ON/OFF 메서드
     public UpdateTogetherResponse updateTogether(UpdateTogetherRequest request, Long playerId) {
         // 어느 유저의 라이브러리인가?
+        // 테이블에서 데이터 조회 -> ToList 및 변수화 -> 리스트를 토대로 patch
+        List<Long> togetherOnIds = request.onGameIds().stream().distinct().toList();
+        List<Long> togetherOffIds = request.onGameIds().stream().distinct().toList();
 
-        // 요청 내 게임 id들의 중복 제거
+        if (togetherOnIds.stream().anyMatch(onIds -> togetherOffIds.contains(onIds))) {
+            throw new IllegalArgumentException("투게더 등록 및 해제 목록에 중복된 게임이 있습니다.");
+        }
 
-        // OnTogether 적용 로직
+        List<PlayerGame> togetherOnGames = playerGameRepository.findByPlayer_IdAndGame_IdIn(playerId, togetherOnIds);
+        List<PlayerGame> togetherOffGames = playerGameRepository.findByPlayer_IdAndGame_IdIn(playerId, togetherOffIds);
 
-        // OffTogether 적용 로직
-
-        
+        togetherOnGames.stream().forEach(game -> game.togetherOnOff(true));
+        togetherOffGames.stream().forEach(game -> game.togetherOnOff(false));
 
         return null;
     }

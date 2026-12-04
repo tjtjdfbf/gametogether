@@ -1,5 +1,7 @@
 package com.ryul.gametogether.player.entity;
 
+import org.hibernate.annotations.ColumnDefault;
+
 import com.ryul.gametogether.game.entity.Game;
 
 import jakarta.persistence.Entity;
@@ -41,8 +43,20 @@ public class PlayerGame {
     @JoinColumn (name = "game_id", nullable = false)
     private Game game;
 
+    @NotNull 
+    @ColumnDefault ("false")
+    private boolean together = false;
+
     public PlayerGame(Player player, Game game) {
         this.player = player;
         this.game = game;
+    }
+
+    public void togetherOnOff(boolean together) {
+        if (together == true) {
+            this.together = together;
+        } else {
+            this.together = false;
+        }
     }
 }
