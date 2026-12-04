@@ -52,7 +52,7 @@ public class PlayerGame {
         this.game = game;
     }
 
-    public void togetherOnOff(boolean together) {
+    public void updateTogether(boolean together) {
         if (together == true) {
             this.together = together;
         } else {

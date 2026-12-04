@@ -52,8 +52,8 @@ public class PlayerGameController {
         {
             Long playerId = Long.valueOf(jwt.getSubject());
 
-            UpdateTogetherResponse response;
+            UpdateTogetherResponse response = playerGameService.updateTogether(request, playerId);
 
-        return ResponseEntity.ok(null);
+        return ResponseEntity.ok(response);
     }
 }

@@ -16,6 +16,7 @@ import com.ryul.gametogether.player.repository.PlayerGameRepository;
 import com.ryul.gametogether.player.repository.PlayerRepository;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service 
@@ -62,22 +63,53 @@ public class PlayerGameService {
     }
 
     // 투게더 ON/OFF 메서드
+    @Transactional 
     public UpdateTogetherResponse updateTogether(UpdateTogetherRequest request, Long playerId) {
-        // 어느 유저의 라이브러리인가?
-        // 테이블에서 데이터 조회 -> ToList 및 변수화 -> 리스트를 토대로 patch
+        // [데이터]request를 on과 off로 분리
         List<Long> togetherOnIds = request.onGameIds().stream().distinct().toList();
-        List<Long> togetherOffIds = request.onGameIds().stream().distinct().toList();
+        List<Long> togetherOffIds = request.offGameIds().stream().distinct().toList();
 
+        if (togetherOnIds.isEmpty() && togetherOffIds.isEmpty()) {
+            throw new IllegalArgumentException("변경할 게임이 없습니다.");
+        }
+
+        // [검증]ON/OFF 리스트 간에 중복시 예외 처리
         if (togetherOnIds.stream().anyMatch(onIds -> togetherOffIds.contains(onIds))) {
             throw new IllegalArgumentException("투게더 등록 및 해제 목록에 중복된 게임이 있습니다.");
         }
 
-        List<PlayerGame> togetherOnGames = playerGameRepository.findByPlayer_IdAndGame_IdIn(playerId, togetherOnIds);
-        List<PlayerGame> togetherOffGames = playerGameRepository.findByPlayer_IdAndGame_IdIn(playerId, togetherOffIds);
+        // [검색]라이브러리 내 존재 확인
+        List<PlayerGame> togetherOnGames = togetherOnIds.isEmpty()
+            ? List.of()
+            : playerGameRepository.findByPlayer_IdAndGame_IdIn(playerId, togetherOnIds);
+        List<PlayerGame> togetherOffGames = togetherOffIds.isEmpty()
+            ? List.of()
+            : playerGameRepository.findByPlayer_IdAndGame_IdIn(playerId, togetherOffIds);
 
-        togetherOnGames.stream().forEach(game -> game.togetherOnOff(true));
-        togetherOffGames.stream().forEach(game -> game.togetherOnOff(false));
+        // [검증]라이브러리에 없는 게임 포함 시 예외 처리
+        if (togetherOnGames.size() != togetherOnIds.size()
+            || togetherOffGames.size() != togetherOffIds.size()) {
+        throw new IllegalArgumentException("내 게임에 등록되지 않은 게임이 포함되어 있습니다.");
+        }
 
-        return null;
+        // [기능]ON/OFF 상태 변환
+        int onCount = 0;
+        int offCount = 0;
+        for (PlayerGame game : togetherOnGames) {
+            if (!game.isTogether()) {
+                game.updateTogether(true);
+                onCount++;
+            }
+        }
+        for (PlayerGame game : togetherOffGames) {
+            if (game.isTogether()) {
+                game.updateTogether(false);
+                offCount++;
+            }
+        }
+
+        UpdateTogetherResponse response = new UpdateTogetherResponse(onCount, offCount);
+
+        return response;
     }
 }
