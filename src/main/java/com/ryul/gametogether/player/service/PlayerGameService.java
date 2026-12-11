@@ -69,6 +69,7 @@ public class PlayerGameService {
         List<Long> togetherOnIds = request.onGameIds().stream().distinct().toList();
         List<Long> togetherOffIds = request.offGameIds().stream().distinct().toList();
 
+        // [검증]요청 데이터가 없을 경우 예외 처리
         if (togetherOnIds.isEmpty() && togetherOffIds.isEmpty()) {
             throw new IllegalArgumentException("변경할 게임이 없습니다.");
         }

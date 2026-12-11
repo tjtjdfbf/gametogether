@@ -53,10 +53,6 @@ public class PlayerGame {
     }
 
     public void updateTogether(boolean together) {
-        if (together == true) {
-            this.together = together;
-        } else {
-            this.together = false;
-        }
+        this.together = together;
     }
 }
