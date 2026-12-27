@@ -15,13 +15,18 @@ import com.ryul.gametogether.player.entity.PlayerGame;
 import com.ryul.gametogether.player.repository.PlayerGameRepository;
 import com.ryul.gametogether.player.repository.PlayerRepository;
 
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service 
 @RequiredArgsConstructor 
 public class PlayerGameService {
+    @PersistenceContext
+    private final EntityManager entityManager;
+
     private final PlayerGameRepository playerGameRepository;
     private final PlayerRepository playerRepository;
     private final GameRepository gameRepository;
@@ -93,7 +98,7 @@ public class PlayerGameService {
         throw new IllegalArgumentException("내 게임에 등록되지 않은 게임이 포함되어 있습니다.");
         }
 
-        // [기능]ON/OFF 상태 변환
+        // [기능]ON/OFF 변환 및 개수 변환
         int onCount = 0;
         int offCount = 0;
         for (PlayerGame game : togetherOnGames) {

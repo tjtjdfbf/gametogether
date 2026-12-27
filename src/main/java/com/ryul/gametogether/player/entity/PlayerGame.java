@@ -29,6 +29,7 @@ import lombok.NoArgsConstructor;
 @Getter 
 @NoArgsConstructor (access = AccessLevel.PROTECTED)
 public class PlayerGame {
+    // 어떤 플레이어가 어떤 게임을?
     @Id 
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
