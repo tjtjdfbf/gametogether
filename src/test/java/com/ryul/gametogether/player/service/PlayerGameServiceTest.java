@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -154,5 +153,56 @@ class PlayerGameServiceTest {
         // when & then
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
             () -> playerGameService.updateTogether(request, playerId));
+    }
+
+    @Test
+    void 투게더_ON_요청_시_이미_ON인_게임은_바꾸지_않도록_한다() {
+        // given
+        // player
+        Player player = mock(Player.class);
+        Long playerId = 1L;
+        // game
+        Game game = mock(Game.class);
+        Long gameId = 1L;
+        // playerGame
+        PlayerGame playerGame = new PlayerGame(player, game);
+        // request
+        UpdateTogetherRequest request = new UpdateTogetherRequest(List.of(gameId), List.of());
+
+        playerGame.updateTogether(true);
+
+        when(playerGameRepository.findByPlayer_IdAndGame_IdIn(playerId, List.of(gameId)))
+            .thenReturn(List.of(playerGame));
+
+        // when
+        UpdateTogetherResponse response = playerGameService.updateTogether(request, playerId);
+
+        // then
+        assertTrue(playerGame.isTogether());
+        assertEquals(0, response.onTogether());
+    }
+    @Test
+    void 투게더_OFF_요청_시_이미_OFF인_게임은_바꾸지_않도록_한다() {
+        // given
+        // player
+        Player player = mock(Player.class);
+        Long playerId = 1L;
+        // game
+        Game game = mock(Game.class);
+        Long gameId = 1L;
+        // playerGame
+        PlayerGame playerGame = new PlayerGame(player, game);
+        // request
+        UpdateTogetherRequest request = new UpdateTogetherRequest(List.of(), List.of(gameId));
+
+        when(playerGameRepository.findByPlayer_IdAndGame_IdIn(playerId, List.of(gameId)))
+            .thenReturn(List.of(playerGame));
+
+        // when
+        UpdateTogetherResponse response = playerGameService.updateTogether(request, playerId);
+
+        // then
+        assertFalse(playerGame.isTogether());
+        assertEquals(0, response.offTogether());
     }
 }

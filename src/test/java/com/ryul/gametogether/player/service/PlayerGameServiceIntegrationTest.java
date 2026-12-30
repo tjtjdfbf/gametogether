@@ -201,4 +201,50 @@ class PlayerGameServiceIntegrationTest {
         // when & then
         assertThrows(IllegalArgumentException.class, () -> playerGameService.updateTogether(request, subPlayer.getId()));
     }
+
+    @Test
+    void together_소유한_게임과_남의_게임을_섞어서_ON_요청_테스트() {
+        // given
+        // player 준비
+        Player mainPlayer = new Player("test7", "test7", "test7");
+        Player subPlayer = new Player("test8", "test8", "test8");
+        playerRepository.save(mainPlayer);
+        playerRepository.save(subPlayer);
+
+        // game 준비
+        Game game1 = new Game("testGame", "testGenre");
+        Game game2 = new Game("testGame2", "testGenre2");
+        game1 = gameRepository.save(game1);   
+        game2 = gameRepository.save(game2);   
+
+        // playerGame 준비
+        PlayerGame mainPlayerGame = new PlayerGame(mainPlayer, game1);
+        PlayerGame subPlayerGame = new PlayerGame(subPlayer, game2);
+        mainPlayerGame = playerGameRepository.save(mainPlayerGame);
+        subPlayerGame = playerGameRepository.saveAndFlush(subPlayerGame);
+
+        // OnGameId 준비
+        List<Long> onGameIds = new ArrayList<>();
+        onGameIds.add(mainPlayerGame.getGame().getId());
+        onGameIds.add(subPlayerGame.getGame().getId());
+
+        // request 준비
+        UpdateTogetherRequest request = new UpdateTogetherRequest(onGameIds, List.of());
+
+        // when & then
+        assertThrows(IllegalArgumentException.class, () -> playerGameService.updateTogether(request, mainPlayer.getId()));
+
+        entityManager.flush();
+        entityManager.clear();
+
+        PlayerGame mainResult = playerGameRepository
+            .findById(mainPlayerGame.getId())
+            .orElseThrow();
+        PlayerGame subResult = playerGameRepository
+            .findById(subPlayerGame.getId())
+            .orElseThrow();
+
+        assertFalse(mainResult.isTogether());
+        assertFalse(subResult.isTogether());
+    }
 }
