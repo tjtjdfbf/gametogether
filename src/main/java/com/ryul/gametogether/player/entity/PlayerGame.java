@@ -1,5 +1,7 @@
 package com.ryul.gametogether.player.entity;
 
+import org.hibernate.annotations.ColumnDefault;
+
 import com.ryul.gametogether.game.entity.Game;
 
 import jakarta.persistence.Entity;
@@ -27,6 +29,7 @@ import lombok.NoArgsConstructor;
 @Getter 
 @NoArgsConstructor (access = AccessLevel.PROTECTED)
 public class PlayerGame {
+    // 어떤 플레이어가 어떤 게임을?
     @Id 
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
@@ -41,8 +44,16 @@ public class PlayerGame {
     @JoinColumn (name = "game_id", nullable = false)
     private Game game;
 
+    @NotNull 
+    @ColumnDefault ("false")
+    private boolean together = false;
+
     public PlayerGame(Player player, Game game) {
         this.player = player;
         this.game = game;
+    }
+
+    public void updateTogether(boolean together) {
+        this.together = together;
     }
 }
